@@ -3,7 +3,7 @@
 // celebrating), the health bars with their trailing damage ghosts, the clock, the
 // meters, and the title / round / winner banners. Pure canvas, no images: the stage
 // can never fight the fighters for contrast.
-import { FLOOR_Y, KEYMAPS, KEY_NAMES, METER_FULL, METER_SPECIAL_COST, RIVALS, ROUNDS_NEEDED, STAGE_H, STAGE_W } from './tuning.js';
+import { FLOOR_Y, KEYMAPS, KEY_NAMES, METER_FULL, RIVALS, ROUNDS_NEEDED, SPECIAL_PRICE, STAGE_H, STAGE_W } from './tuning.js';
 import { BODY_TALL, POSE_CHEER, POSE_DOWN, POSE_GUARD, POSE_REEL, POSE_SPECIAL, POSE_SWING } from './fighter.js';
 import { secondsLeft, STAGE_FIGHT, STAGE_MATCH_OVER } from './bout.js';
 
@@ -412,7 +412,7 @@ export function createPainter(canvas) {
     const my = y + 30;
     ctx.fillStyle = 'rgba(12,6,26,0.85)';
     roundRect(x - 4, my - 3, w + 8, 15, 7); ctx.fill();
-    const ready = f.meter >= METER_SPECIAL_COST;
+    const ready = f.meter >= SPECIAL_PRICE;
     ctx.fillStyle = ready ? (Math.sin(tick * 0.25) > 0 ? '#35f0ff' : '#19b8cc') : '#2e7f9e';
     const mw = (f.meter / METER_FULL) * w;
     ctx.fillRect(flip ? x + w - mw : x, my, mw, 9);
