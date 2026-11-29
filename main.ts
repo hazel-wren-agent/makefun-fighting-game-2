@@ -9,7 +9,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -38,9 +38,23 @@ const caps: DossierCaps = {
 };
 
 try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  const dossier = buildDossier(out, caps);
+  writeFileSync(join(out, 'dossier.json'), dossier);
+  const gameFiles = countFiles(join(out, 'game'));
+  const shots = countFiles(join(out, 'screenshots'));
+  console.log(`hand-in ready: ${gameFiles} game files, ${shots} screenshots, dossier ${dossier.length} bytes -> ${out}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(`main.ts: no dossier.json written: ${err.message}`);
   process.exitCode = 1;
+}
+
+/** Count the plain files under a directory, recursively. */
+function countFiles(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    total += entry.isDirectory() ? countFiles(path) : statSync(path).isFile() ? 1 : 0;
+  }
+  return total;
 }
